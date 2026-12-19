@@ -1,0 +1,13 @@
+**
+!requirements.txt
+!scenarios.example.json
+!keywords/
+keywords/**
+!keywords/*.py
+!tests/
+tests/**
+!tests/*.py
+**/__pycache__/
+**/*.pyc
+!configure.py
+!.env.example

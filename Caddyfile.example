@@ -1,0 +1,10 @@
+# Caddy на том же сервере, что и Docker. Укажите свой домен.
+instagram.example.com {
+    handle /api/instagram-keywords/webhook {
+        reverse_proxy 127.0.0.1:8910
+    }
+
+    handle {
+        respond 404
+    }
+}

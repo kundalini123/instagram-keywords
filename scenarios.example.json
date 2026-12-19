@@ -1,0 +1,18 @@
+{
+  "scenarios": [
+    {
+      "id": "catalog",
+      "keyword": "КАТАЛОГ",
+      "title": "Отправить вам каталог?",
+      "button": "Получить каталог",
+      "reply": "Посмотреть каталог можно здесь https://example.com/catalog"
+    },
+    {
+      "id": "price",
+      "keyword": "ПРАЙС",
+      "title": "Прислать актуальные цены?",
+      "button": "Узнать цены",
+      "reply": "Все цены собраны на странице https://example.com/prices"
+    }
+  ]
+}

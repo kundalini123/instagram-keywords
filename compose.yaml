@@ -1,0 +1,55 @@
+x-service: &service
+  build: .
+  restart: unless-stopped
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  tmpfs: ["/tmp"]
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/instagram-keywords/health',timeout=3)"]
+    interval: 10s
+    timeout: 5s
+    retries: 3
+    start_period: 5s
+
+x-config: &config
+  type: bind
+  source: ./scenarios.json
+  target: /app/scenarios.json
+  read_only: true
+  bind:
+    create_host_path: false
+
+services:
+  worker:
+    <<: *service
+    command: ["uvicorn", "keywords.runtime:create_app", "--factory", "--host", "127.0.0.1", "--port", "8000", "--workers", "1", "--no-access-log"]
+    environment:
+      INSTAGRAM_SERVICE_ROLE: worker
+      INSTAGRAM_ACCOUNT_ID: ${INSTAGRAM_ACCOUNT_ID:?Set INSTAGRAM_ACCOUNT_ID in .env}
+      INSTAGRAM_ACCESS_TOKEN: ${INSTAGRAM_ACCESS_TOKEN:?Set INSTAGRAM_ACCESS_TOKEN in .env}
+      INSTAGRAM_GRAPH_VERSION: ${INSTAGRAM_GRAPH_VERSION:-v27.0}
+      INSTAGRAM_OPS_TOKEN: ${INSTAGRAM_OPS_TOKEN:?Set INSTAGRAM_OPS_TOKEN in .env}
+      INSTAGRAM_RECOVER_HISTORY: ${INSTAGRAM_RECOVER_HISTORY:-false}
+    volumes:
+      - *config
+      - queue:/data
+      - inbox:/inbox
+  ingress:
+    <<: *service
+    depends_on:
+      worker:
+        condition: service_healthy
+    environment:
+      INSTAGRAM_SERVICE_ROLE: ingress
+      INSTAGRAM_ACCOUNT_ID: ${INSTAGRAM_ACCOUNT_ID:?Set INSTAGRAM_ACCOUNT_ID in .env}
+      INSTAGRAM_APP_SECRET: ${INSTAGRAM_APP_SECRET:?Set INSTAGRAM_APP_SECRET in .env}
+      INSTAGRAM_VERIFY_TOKEN: ${INSTAGRAM_VERIFY_TOKEN:?Set INSTAGRAM_VERIFY_TOKEN in .env}
+    ports:
+      - "127.0.0.1:8910:8000"
+    volumes:
+      - *config
+      - inbox:/inbox
+volumes:
+  queue:
+  inbox:
